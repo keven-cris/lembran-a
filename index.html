@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nosso Álbum Roxo 💜</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2e1065 0%, #170733 55%, #0b031a 100%);
+      color: #f5f3ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.2rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Partículas e corações subindo no fundo */
+    .fundo-animado {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .coracao-fundo {
+      position: absolute;
+      bottom: -50px;
+      color: rgba(192, 132, 252, 0.25);
+      animation: subirCoracao linear infinite;
+      user-select: none;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #e9d5ff, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+    }
+
+    header p {
+      color: #d8b4fe;
+      font-size: 1.05rem;
+    }
+
+    /* Grade responsiva para muitas fotos */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 2.2rem;
+      max-width: 1280px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Card Polaroid */
+    .polaroid {
+      background: #ffffff;
+      color: #000000;
+      padding: 14px 14px 20px 14px;
+      border-radius: 12px;
+      border: 2px solid #d8b4fe;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 18px rgba(168, 85, 247, 0.25);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      animation: flutuar 6s ease-in-out infinite;
+    }
+
+    .polaroid:nth-child(2n) {
+      animation-delay: 1.4s;
+      transform: rotate(1deg);
+    }
+
+    .polaroid:nth-child(3n) {
+      animation-delay: 2.8s;
+      transform: rotate(-1deg);
+    }
+
+    .polaroid:hover {
+      transform: translateY(-8px) scale(1.03) rotate(0deg) !important;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65), 0 0 28px rgba(192, 132, 252, 0.6);
+      z-index: 10;
+    }
+
+    /* Moldura da imagem com movimento contínuo */
+    .foto-container {
+      width: 100%;
+      height: 240px;
+      overflow: hidden;
+      background: #1e1035;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .foto-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: kenBurns 15s ease-in-out infinite alternate;
+    }
+
+    /* Área da legenda com texto preto */
+    .area-legenda {
+      margin-top: 14px;
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .cabecalho-legenda {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e9d5ff;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .titulo {
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: #000000;
+    }
+
+    .data {
+      font-size: 0.78rem;
+      color: #4c1d95;
+      background: #f3e8ff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    .texto-legenda {
+      font-size: 0.94rem;
+      line-height: 1.48;
+      color: #111111;
+      max-height: 105px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .texto-legenda::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .texto-legenda::-webkit-scrollbar-thumb {
+      background: #c084fc;
+      border-radius: 4px;
+    }
+
+    .ver-mais {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #7e22ce;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Explosão de corações ao clicar */
+    .coracao-clique {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.4rem;
+      z-index: 999;
+      animation: explodirCoracao 1s ease-out forwards;
+    }
+
+    /* Modal Ampliado */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 3, 26, 0.88);
+      backdrop-filter: blur(8px);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal.ativo {
+      display: flex;
+    }
+
+    .modal-conteudo {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 16px;
+      border: 2px solid #c084fc;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      color: #000000;
+      position: relative;
+      box-shadow: 0 0 40px rgba(168, 85, 247, 0.45);
+      animation: aparecer 0.3s ease;
+    }
+
+    .modal-conteudo img {
+      width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #170733;
+    }
+
+    .modal-texto {
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .modal-texto h2 {
+      color: #000000;
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    .modal-texto span {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: #6b21a8;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .modal-texto p {
+      font-size: 1.04rem;
+      line-height: 1.65;
+      color: #111111;
+      white-space: pre-line;
+    }
+
+    .fechar {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #7e22ce;
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 10;
+    }
+
+    .fechar:hover {
+      background: #581c87;
+    }
+
+    /* Animações */
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.16) translate(-2%, -2%); }
+    }
+
+    @keyframes flutuar {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -7px; }
+    }
+
+    @keyframes subirCoracao {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-110vh) scale(1.3) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes explodirCoracao {
+      0% {
+        transform: translate(0, 0) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="fundo-animado" id="fundoAnimado"></div>
+
+  <header>
+    <h1>Nossos Momentos 💜</h1>
+    <p>Cada foto guarda um pedaço da nossa historiaa</p>
+  </header>
+
+  <main class="album-grid" id="album"></main>
+
+  <div class="modal" id="modal">
+    <div class="modal-conteudo">
+      <button class="fechar" id="btnFechar">&times;</button>
+      <img id="modalImg" src="" alt="">
+      <div class="modal-texto">
+        <h2 id="modalTitulo"></h2>
+        <span id="modalData"></span>
+        <p id="modalLegenda"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const memorias = [
+        {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.26.jpeg" ,
+        titulo: "oia o niver",
+        legenda: "como bem sabe eu n sou o maior fã de festa, mas aquele dia com vc foi magico e eu nao trocaria por nada."
+      },  {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.25.jpeg",
+        titulo: "resenhas escolares",
+        legenda: "kkkkkkkkkkkkkkkkkkkk o primeiro ano foi muito bom, com vc tudo era muito novo e melhor do que ja foi, com vc tudo é melhor"
+      },  {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.35.jpeg",
+        titulo: "mt resenhaaa",
+        legenda: "kakakakkkkaa eu sinceramenet queria saber oq te fe gostar tanto desse efeito de cachorroo"
+      },
+      {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.29.jpeg",
+        titulo: "primeira vez aqui em casa",
+        legenda:"primeira vez   q voce veio aqui e uma das nossas primeiras fotos e sinceramente amo ela e esse dia"
+      },  {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.23.jpeg",
+        titulo: "hehehhe chameguinho na sala",
+        legenda: "amo ficar abracado com vc,juntinho, vc e toda linda e maravilhosa e amo  seu carinho"},
+          {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.30.jpeg",
+        titulo: "Nos na sua igreja, esse dia foi maravilhoso, tirando o pastor Ronaldo querendo falar cmg, senti a palavra de Deus com vc do meu lado  ",
+        legenda: "Mesmo com todos os imprevistos no caminho, estar do seu lado transformou tudo em risada. É incrível como qualquer lugar simples vira uma memória especial quando estamos juntos."
+      },
+      {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.28 (1).jpeg",
+        titulo: "Nosso encontro ano passadoooo",
+     
+        legenda: "Lembro desse diia com muito amor, nos comemos, e nos divertimos muito e maravilhoso passar o dia com voce."
+      },
+      {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.25 (1).jpeg",
+        titulo: "essa foto e irma da melhor foto da minha vida",
+        legenda: "essa foto foi do primiero dia q voce veio aqui heheheheh, rimos muito nos divertimos, comemos jogamos foi um dia tao bomm"
+      },
+      {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.21.jpeg",
+        titulo: "a melhor foto da minha vida",
+        legenda: "essa foto foi tbm do primiero vez q voce veio aqui, essa foto foi tirada durante as risadas citadas anterior mente e foi tao lindo, que eu agradeço pelo momento pelo amor, dedicação por ser vc varavilhosa e linda."},
+      {
+        imagem: "WhatsApp Image 2026-12-12 at 23.59.27.jpeg",
+        titulo: "a melhor pessoa da minha vida",
+        legenda: "como agradecer pelos momentos e n agradecer a pessoa linda maravilhosa perfeita, a princesa q tenho o prazer de chamar de amor, obrigadoooooo nenemmm por tudo,tudo mesmo, e espero q goste da lembrancinhaaa. beijos te amoooo feiz aniversarioooo"      },
+    ];
+
+    const albumEl = document.getElementById("album");
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitulo = document.getElementById("modalTitulo");
+    const modalData = document.getElementById("modalData");
+    const modalLegenda = document.getElementById("modalLegenda");
+    const btnFechar = document.getElementById("btnFechar");
+    const fundoAnimado = document.getElementById("fundoAnimado");
+
+    // 1. Gera corações e brilhos subindo no fundo
+    const simbolos = ["💜", "✨", "🤍", "🦋"];
+    function criarCoracaoFundo() {
+      const el = document.createElement("div");
+      el.className = "coracao-fundo";
+      el.textContent = simbolos[Math.floor(Math.random() * simbolos.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (Math.random() * 16 + 12) + "px";
+      const duracao = Math.random() * 8 + 7;
+      el.style.animationDuration = duracao + "s";
+      fundoAnimado.appendChild(el);
+
+      setTimeout(() => el.remove(), duracao * 1000);
+    }
+
+
+setInterval(criarCoracaoFundo, 900);
+// 2. Explosão de corações ao clicar na tela
+document.addEventListener("click", (e) => {
+for (let i = 0; i <6; i++) {
+const coracao = document.createElement("span");
+coracao.className = "coracao-clique";
+coracao.textContent = i % 2 === 0 ? "💜" : "✨";
+coracao.style.left = e.clientX + "px";
+coracao.style.top = e.clientY + "px";
+const dx = (Math.random() - 0.5) * 140 + "px";
+const dy = (Math.random() - 0.8) * 140 + "px";
+coracao.style.setProperty("--dx", dx);
+coracao.style.setProperty("--dy", dy);
+document.body.appendChild(coracao);
+setTimeout(() => coracao.remove(), 1000);
+}
+});
+// 3. Monta os cards das fotos na grade
+memorias.forEach(item => {
+const card = document.createElement("div");
+card.className = "polaroid";
+const fotoContainer = document.createElement("div");
+fotoContainer.className = "foto-container";
+const img = document.createElement("img");
+img.src = item.imagem;
+img.alt = item.titulo;
+img.loading = "lazy";
+fotoContainer.appendChild(img);
+const areaLegenda = document.createElement("div");
+areaLegenda.className = "area-legenda";
+const cabecalho = document.createElement("div");
+cabecalho.className = "cabecalho-legenda";
+const tituloEl = document.createElement("span");
+tituloEl.className = "titulo";
+tituloEl.textContent = item.titulo;
+const dataEl = document.createElement("span");
+dataEl.className = "data";
+dataEl.textContent = item.data;
+cabecalho.appendChild(tituloEl);
+cabecalho.appendChild(dataEl);
+const textoEl = document.createElement("p");
+textoEl.className = "texto-legenda";
+textoEl.textContent = item.legenda;
+const verMais = document.createElement("span");
+verMais.className = "ver-mais";
+verMais.textContent = "Clique para ler tudo 💜";
+areaLegenda.appendChild(cabecalho);
+areaLegenda.appendChild(textoEl);
+areaLegenda.appendChild(verMais);
+card.appendChild(fotoContainer);
+card.appendChild(areaLegenda);
+card.addEventListener("click", () => {
+modalImg.src = item.imagem;
+modalTitulo.textContent = item.titulo;
+modalData.textContent = item.data;
+modalLegenda.textContent = item.legenda;
+modal.classList.add("ativo");
+});
+albumEl.appendChild(card);
+});
+// 4. Fecha o modal
+btnFechar.addEventListener("click", () => modal.classList.remove("ativo"));
+modal.addEventListener("click", (e) => {
+if (e.target === modal) modal.classList.remove("ativo");
+});
+</script>
+</html>
